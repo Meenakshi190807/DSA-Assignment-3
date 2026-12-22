@@ -1,0 +1,224 @@
+Mini Project – Contact Directory (BST Based)
+Objective
+To develop a contact directory using a Binary Search Tree (BST). The program allows users to insert, search, delete and display contacts alphabetically.
+Program:
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node
+{
+    string name;
+    string phone;
+    Node* left;
+    Node* right;
+};
+
+Node* createNode(string name, string phone)
+{
+    Node* newNode = new Node();
+
+    newNode->name = name;
+    newNode->phone = phone;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
+}
+
+Node* insert(Node* root, string name, string phone)
+{
+    if(root == NULL)
+        return createNode(name, phone);
+
+    if(name < root->name)
+        root->left = insert(root->left, name, phone);
+    else if(name > root->name)
+        root->right = insert(root->right, name, phone);
+    else
+        root->phone = phone;
+
+    return root;
+}
+
+void search(Node* root, string name)
+{
+    if(root == NULL)
+    {
+        cout << "Contact not found\n";
+        return;
+    }
+
+    if(name == root->name)
+    {
+        cout << "Name: " << root->name << endl;
+        cout << "Phone: " << root->phone << endl;
+    }
+    else if(name < root->name)
+        search(root->left, name);
+    else
+        search(root->right, name);
+}
+
+Node* findMin(Node* root)
+{
+    while(root->left != NULL)
+        root = root->left;
+
+    return root;
+}
+
+Node* deleteContact(Node* root, string name)
+{
+    if(root == NULL)
+        return root;
+
+    if(name < root->name)
+        root->left = deleteContact(root->left, name);
+
+    else if(name > root->name)
+        root->right = deleteContact(root->right, name);
+
+    else
+    {
+        if(root->left == NULL)
+        {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+        else if(root->right == NULL)
+        {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = findMin(root->right);
+
+        root->name = temp->name;
+        root->phone = temp->phone;
+
+        root->right = deleteContact(root->right, temp->name);
+    }
+
+    return root;
+}
+
+void inorder(Node* root)
+{
+    if(root != NULL)
+    {
+        inorder(root->left);
+
+        cout << root->name << " - "
+             << root->phone << endl;
+
+        inorder(root->right);
+    }
+}
+
+int main()
+{
+    Node* root = NULL;
+    int choice;
+    string name, phone;
+
+    do
+    {
+        cout << "\n1. Insert Contact";
+        cout << "\n2. Search Contact";
+        cout << "\n3. Delete Contact";
+        cout << "\n4. Display Contacts";
+        cout << "\n5. Exit";
+
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1:
+                cout << "Enter name: ";
+                cin >> name;
+
+                cout << "Enter phone: ";
+                cin >> phone;
+
+                root = insert(root, name, phone);
+                cout << "Contact inserted\n";
+                break;
+
+            case 2:
+                cout << "Enter name to search: ";
+                cin >> name;
+
+                search(root, name);
+                break;
+
+            case 3:
+                cout << "Enter name to delete: ";
+                cin >> name;
+
+                if(root == NULL)
+                    cout << "Contact directory is empty\n";
+                else
+                {
+                    root = deleteContact(root, name);
+                    cout << "Delete operation completed\n";
+                }
+                break;
+
+            case 4:
+                cout << "\nContact Directory:\n";
+                inorder(root);
+                break;
+
+            case 5:
+                cout << "Exiting...";
+                break;
+
+            default:
+                cout << "Invalid choice\n";
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
+Output:
+1. Insert Contact
+2. Search Contact
+3. Delete Contact
+4. Display Contacts
+5. Exit
+
+Enter choice: 1
+Enter name: Ravi
+Enter phone: 9876543210
+Contact inserted
+
+Enter choice: 1
+Enter name: Arun
+Enter phone: 9876543211
+Contact inserted
+
+Enter choice: 1
+Enter name: Priya
+Enter phone: 9876543212
+Contact inserted
+
+Enter choice: 4
+
+Contact Directory:
+Arun - 9876543211
+Priya - 9876543212
+Ravi - 9876543210
+
+Enter choice: 2
+Enter name to search: Priya
+Name: Priya
+Phone: 9876543212
+
+Enter choice: 5
+Exiting...
+
